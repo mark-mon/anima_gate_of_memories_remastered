@@ -373,7 +373,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID) {
 
     if (g_cfg.GetBool("force_d3d11", true)) ForceD3D11();
     if (g_cfg.GetBool("crash_log", true)) watchdog::InstallCrashLogger();
-    if (g_cfg.GetBool("watchdog", true)) watchdog::Start((DWORD)g_cfg.GetInt("watchdog_ms", 10000));
+    if (g_cfg.GetBool("watchdog", true)) watchdog::Start((DWORD)g_cfg.GetInt("watchdog_ms", 10000), g_cfg.GetBool("watchdog_stacks", false));
     CloseHandle(CreateThread(nullptr, 0, InitThread, nullptr, 0, nullptr));
     return TRUE;
 }

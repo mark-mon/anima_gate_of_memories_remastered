@@ -88,6 +88,12 @@ Stack rule (0.3.0): a stack whose bottom camera clears only depth/nothing (`Inga
 - User report on 0.3.4: "working great" - the per-eye fire / magic difference is gone in the real headset. The fix that
   landed with it was moving the camera Transform to each eye during its render (eye_transform = 1, default).
 - Public repository: github.com/mark-mon/anima_gate_of_memories_remastered, GPL-3.0-or-later.
+- Watchdog made hitches much longer: on a >10 s main-thread stall it suspended the threads to walk their stacks, and
+  GetThreadContext came back only after 10-100 s (empty stacks) - the game stayed frozen until the dump ended
+  ("running again" always ~0.5 s after the dump; test 024: 5 freezes in 3 min, one 103 s). Stack capture is now
+  opt-in (`watchdog_stacks = 1`); the hang / recovery lines are still logged. Test 025 (public 1.0rc1 build): one
+  12 s hitch in the town's opening cutscene (the game's own, seen since test 015), 52-60 fps, no exceptions.
+  The user's real-headset log had no hitches at all.
 
 ## 0.3.4: test method fixed - replay the user's real headset; camera Transform moved per eye
 - User (rightly): the test PC's null headset is not a valid stand-in. It sits frozen exactly on the game camera with

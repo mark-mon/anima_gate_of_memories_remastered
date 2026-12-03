@@ -4,7 +4,7 @@
 
 namespace uxr::watchdog {
 enum { kMain = 0, kRender = 1, kXr = 2, kMaxSlots = 4 };
-void Start(DWORD hangMs);                  // starts the watcher thread
+void Start(DWORD hangMs, bool stacks = false);   // starts the watcher thread; stacks: suspend + walk on a hang
 void Beat(int slot, const char* name);     // call from the watched thread whenever it makes progress
 void Pause(int slot);                      // stop watching until the next Beat
 void InstallCrashLogger();

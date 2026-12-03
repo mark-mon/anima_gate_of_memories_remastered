@@ -21,6 +21,9 @@ struct Slot {
 };
 Slot g_slots[kMaxSlots];
 DWORD g_hangMs = 3000;
+// Stack capture suspends the hung thread; on the test PC GetThreadContext then sometimes returned only after 10-100 s
+// (empty stacks), keeping the game frozen that long. Off by default (watchdog_stacks = 1 for debugging).
+bool g_stacks = false;
 bool g_started = false;
 
 std::string Where(DWORD64 pc) {
@@ -87,12 +90,13 @@ DWORD WINAPI Watcher(void*) {
         for (auto& sl : g_slots) {
             DWORD tid = sl.tid.load(), last = sl.last.load();
             if (!tid || !last) continue;
+            if ((LONG)(now - last) < 0) continue;   // beat after we read the clock
             DWORD age = now - last;
             if (age < g_hangMs) { if (sl.reported) { sl.reported = false; LOGW("watchdog: %s running again", sl.name); } continue; }
             if (sl.reported) continue;
             sl.reported = true;
             LOGE("watchdog: %s thread %lu made no progress for %lu ms", sl.name, tid, age);
-            for (auto& o : g_slots) if (o.tid.load()) DumpThread(o.name, o.tid.load());
+            if (g_stacks) for (auto& o : g_slots) if (o.tid.load()) DumpThread(o.name, o.tid.load());
             LogFlush();
         }
     }
@@ -171,7 +175,8 @@ void InstallCrashLogger() {
     AddVectoredExceptionHandler(1, CrashLogger);
 }
 
-void Start(DWORD hangMs) {
+void Start(DWORD hangMs, bool stacks) {
+    g_stacks = stacks;
     if (g_started) return;
     g_started = true;
     g_hangMs = hangMs;
